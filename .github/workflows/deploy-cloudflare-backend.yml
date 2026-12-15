@@ -59,16 +59,7 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.URBAN_GARAGE_ADMIN_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$ADMIN_PASSWORD" ]; then
-            ADMIN_PASSWORD="$(openssl rand -hex 20)"
-            {
-              echo "## Senha inicial do painel Urban Garage"
-              echo ""
-              echo "`$ADMIN_PASSWORD`"
-              echo ""
-              echo "Guarde esta senha. Para manter a mesma senha em deploys futuros, salve-a como secret URBAN_GARAGE_ADMIN_PASSWORD no GitHub."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          test -n "$ADMIN_PASSWORD" || (echo "::error::Add the GitHub organization/repository secret URBAN_GARAGE_ADMIN_PASSWORD before deploying. Use a unique password with at least 20 characters." && exit 1)
           printf '%s' "$ADMIN_PASSWORD" | npx --yes wrangler@4 secret put ADMIN_PASSWORD
       - name: Configure production origin
         working-directory: cloudflare
