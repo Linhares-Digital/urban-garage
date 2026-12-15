@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
 });
 
 const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
-const BOOKING_API_URL = (import.meta.env.VITE_BOOKING_API_URL ?? "").replace(/\/$/, "");
+const BOOKING_API_URL = "/backend";
 const whatsappUrl = (message: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
