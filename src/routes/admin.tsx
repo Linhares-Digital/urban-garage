@@ -8,13 +8,13 @@ type Booking = { id:string; name:string; phone:string; vehicle:string; service:s
 type Customer = { phone:string; name:string; vehicle:string; visits:number; lastVisit:string; services:string; history:string };\ntype Blocked = {id:string;date:string;time:string;reason:string};
 const slots=["09:00","10:00","11:00","13:00","14:00","15:00","16:00"];
 const today=()=>new Date().toLocaleDateString("en-CA");
-const monthStart=()=>today().slice(0,7)+"-01";
+const monthStart=()=>today().slice(0,7)+"-01";\nconst monthEnd=()=>{const d=new Date();const last=new Date(d.getFullYear(),d.getMonth()+1,0);return [last.getFullYear(),String(last.getMonth()+1).padStart(2,"0"),String(last.getDate()).padStart(2,"0")].join("-");};
 const input="w-full rounded-lg border border-white/15 bg-[#111] px-3 py-2.5 text-sm text-white outline-none focus:border-orange-500";
 const btn="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition hover:brightness-110";
 function AdminPage(){
  const [authenticated,setAuthenticated]=useState(false),[checking,setChecking]=useState(true),[password,setPassword]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
  const [bookings,setBookings]=useState<Booking[]>([]),[customers,setCustomers]=useState<Customer[]>([]),[blocked,setBlocked]=useState<Blocked[]>([]),[query,setQuery]=useState(""),[tab,setTab]=useState<"agenda"|"clients">("agenda");
- const [date,setDate]=useState(today()),[from,setFrom]=useState(monthStart()),[to,setTo]=useState(today().slice(0,7)+"-31");
+ const [date,setDate]=useState(today()),[from,setFrom]=useState(monthStart()),[to,setTo]=useState(monthEnd());
  const [blockTime,setBlockTime]=useState("09:00"),[blockReason,setBlockReason]=useState("Bloqueio administrativo");
  const request=useCallback(async(path:string,init:RequestInit={})=>{
    const res=await fetch(API+path,{...init,credentials:"include",headers:{"Content-Type":"application/json",...(init.headers||{})}});
