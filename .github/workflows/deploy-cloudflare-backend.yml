@@ -7,30 +7,24 @@ on:
       - "cloudflare/**"
       - ".github/workflows/deploy-cloudflare-backend.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: urban-garage-cloudflare-production
   cancel-in-progress: false
-
 jobs:
   deploy:
     name: Provision D1 and deploy Worker
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Validate Cloudflare credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing GitHub secret CLOUDFLARE_API_TOKEN" && exit 1)
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing GitHub secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
-
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "::error::Missing CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "::error::Missing CLOUDFLARE_ACCOUNT_ID" && exit 1)
       - name: Find or create D1 database
         id: d1
         env:
@@ -42,48 +36,60 @@ jobs:
           RESPONSE=$(curl --fail-with-body -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API?name=urban-garage-db")
           DB_ID=$(echo "$RESPONSE" | jq -r '.result[]? | select(.name=="urban-garage-db") | .uuid' | head -n1)
           if [ -z "$DB_ID" ]; then
-            RESPONSE=$(curl --fail-with-body -sS -X POST "$API" \
-              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-              -H "Content-Type: application/json" \
-              --data '{"name":"urban-garage-db"}')
+            RESPONSE=$(curl --fail-with-body -sS -X POST "$API" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"urban-garage-db"}')
             DB_ID=$(echo "$RESPONSE" | jq -r '.result.uuid // empty')
           fi
-          test -n "$DB_ID" || (echo "::error::Could not provision or find Cloudflare D1 database. Check token permissions for D1." && exit 1)
+          test -n "$DB_ID" || (echo "::error::Could not find or create D1" && exit 1)
           echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Configure Wrangler with provisioned database
+      - name: Configure Wrangler
         env:
           DATABASE_ID: ${{ steps.d1.outputs.database_id }}
-        run: |
-          sed -i "s/SET_BY_DEPLOY_WORKFLOW/$DATABASE_ID/" cloudflare/wrangler.toml
-          grep -q "$DATABASE_ID" cloudflare/wrangler.toml
-
+        run: sed -i "s/SET_BY_DEPLOY_WORKFLOW/$DATABASE_ID/" cloudflare/wrangler.toml
       - name: Apply D1 migrations
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 d1 migrations apply urban-garage-db --remote
-
+      - name: Configure admin password
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN_PASSWORD: ${{ secrets.URBAN_GARAGE_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ADMIN_PASSWORD" ]; then
+            ADMIN_PASSWORD="$(openssl rand -hex 20)"
+            echo "::add-mask::$ADMIN_PASSWORD"
+            {
+              echo "## Senha inicial do painel Urban Garage"
+              echo ""
+              echo "`$ADMIN_PASSWORD`"
+              echo ""
+              echo "Guarde esta senha. Para manter a mesma senha em deploys futuros, salve-a como secret URBAN_GARAGE_ADMIN_PASSWORD no GitHub."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf '%s' "$ADMIN_PASSWORD" | npx --yes wrangler@4 secret put ADMIN_PASSWORD
+      - name: Configure production origin
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: printf '%s' "https://urban-garage-yl-sites.vercel.app" | npx --yes wrangler@4 secret put ALLOWED_ORIGIN
       - name: Deploy Worker
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy
-
       - name: Verify API health
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          URL="https://urban-garage-api.${{ secrets.CLOUDFLARE_WORKERS_SUBDOMAIN }}.workers.dev/api/health"
-          if [ -n "${{ secrets.CLOUDFLARE_WORKERS_SUBDOMAIN }}" ]; then
-            for attempt in 1 2 3 4 5; do
-              if curl --fail --silent --show-error "$URL"; then exit 0; fi
-              sleep 5
-            done
-            echo "::warning::Worker deployed, but automatic health check could not reach the workers.dev hostname."
-          else
-            echo "::notice::Worker deployed. Set CLOUDFLARE_WORKERS_SUBDOMAIN to enable the automatic health check."
-          fi
+          URL="https://urban-garage-api.yurilinharespz.workers.dev/api/health"
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error "$URL"; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::Health check failed"
+          exit 1
