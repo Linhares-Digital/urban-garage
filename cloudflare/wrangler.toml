@@ -1,0 +1,10 @@
+name = "urban-garage-api"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "urban-garage-db"
+database_id = "SET_BY_DEPLOY_WORKFLOW"
+migrations_dir = "migrations"
