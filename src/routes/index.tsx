@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
@@ -43,12 +43,10 @@ const gallery = [
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [selectedService, setSelectedService] = useState("");
-  const [lightbox, setLightbox] = useState<number | null>(null);
+    const [lightbox, setLightbox] = useState<number | null>(null);
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", vehicle: "", service: "", date: "", time: "", notes: "" });
-  const [toast, setToast] = useState("");
-  const heroRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const nodes = document.querySelectorAll(".reveal");
@@ -75,20 +73,19 @@ function Index() {
   }, [lightbox]);
 
   const openBooking = (service = "") => {
-    setSelectedService(service);
     setForm((current) => ({ ...current, service: service || current.service }));
     setSent(false);
     setBookingOpen(true);
   };
 
-  const onHeroMove = (event: React.MouseEvent<HTMLElement>) => {
+  const onHeroMove = (event: MouseEvent<HTMLElement>) => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty("--mx", `${(event.clientX - rect.left) / rect.width * 100}%`);
     event.currentTarget.style.setProperty("--my", `${(event.clientY - rect.top) / rect.height * 100}%`);
   };
 
-  const onCardMove = (event: React.MouseEvent<HTMLElement>) => {
+  const onCardMove = (event: MouseEvent<HTMLElement>) => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
@@ -99,7 +96,7 @@ function Index() {
     event.currentTarget.style.setProperty("--py", `${y * 100}%`);
   };
 
-  const submitBooking = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitBooking = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = [
       "Olá, Urban Garage! Gostaria de solicitar um agendamento.",
@@ -116,8 +113,10 @@ function Index() {
   const formattedDate = useMemo(() => {
     const date = new Date();
     date.setDate(date.getDate() + 1);
-    return date.toISOString().slice(0, 10);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }, []);
+
+  const activeGalleryItem = lightbox === null ? null : gallery[lightbox] ?? null;
 
   return (
     <main className="ug-site">
@@ -223,9 +222,9 @@ function Index() {
         </div>
       </div>}
 
-      {lightbox !== null && <div className="lightbox" onMouseDown={(e) => { if (e.target === e.currentTarget) setLightbox(null); }}>
+      {lightbox !== null && activeGalleryItem && <div className="lightbox" onMouseDown={(e) => { if (e.target === e.currentTarget) setLightbox(null); }}>
         <button className="lightbox-close" onClick={() => setLightbox(null)} aria-label="Fechar galeria"><X /></button><button className="lightbox-arrow lightbox-prev" onClick={() => setLightbox((lightbox + gallery.length - 1) % gallery.length)} aria-label="Imagem anterior"><ChevronLeft /></button>
-        <img src={gallery[lightbox].image} alt={gallery[lightbox].title} /><div className="lightbox-caption"><small>{gallery[lightbox].category}</small><strong>{gallery[lightbox].title}</strong></div>
+        <img src={activeGalleryItem.image} alt={activeGalleryItem.title} /><div className="lightbox-caption"><small>{activeGalleryItem.category}</small><strong>{activeGalleryItem.title}</strong></div>
         <button className="lightbox-arrow lightbox-next" onClick={() => setLightbox((lightbox + 1) % gallery.length)} aria-label="Próxima imagem"><ChevronRight /></button>
       </div>}
       {toast && <div className="toast">{toast}</div>}
