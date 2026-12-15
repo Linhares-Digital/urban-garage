@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, LogOut, LockKeyhole, Search, Check, X, RefreshCw, Ban } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
-const API = (import.meta.env.VITE_BOOKING_API_URL ?? "https://urban-garage-api.yurilinharespz.workers.dev").replace(/\/$/, "");
+const API = "/backend";
 type Booking = { id:string; name:string; phone:string; vehicle:string; service:string; date:string; time:string; notes:string; status:"pending"|"confirmed"|"completed"|"cancelled"; createdAt:string };
 type Customer = { phone:string; name:string; vehicle:string; visits:number; lastVisit:string; services:string; history:string };
 type Blocked = {id:string;date:string;time:string;reason:string};
