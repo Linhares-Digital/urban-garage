@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
-  ChevronLeft, ChevronRight, Clock3, Droplets, Instagram, Menu, MessageCircle,
-  MoveUpRight, ShieldCheck, Sparkles, SprayCan, Star, X, Zap, CarFront,
-  Gauge, Brush, Sun, Shield, CircleCheck, Wrench, Phone,
+  ArrowDown, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight,
+  Clock3, Droplets, Menu, MessageCircle, ShieldCheck, Sparkles, SprayCan,
+  Star, X, CarFront, Gauge, Sun, Shield,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -223,11 +222,10 @@ function Index() {
       </div>}
 
       {lightbox !== null && activeGalleryItem && <div className="lightbox" onMouseDown={(e) => { if (e.target === e.currentTarget) setLightbox(null); }}>
-        <button className="lightbox-close" onClick={() => setLightbox(null)} aria-label="Fechar galeria"><X /></button><button className="lightbox-arrow lightbox-prev" onClick={() => setLightbox((lightbox + gallery.length - 1) % gallery.length)} aria-label="Imagem anterior"><ChevronLeft /></button>
+        <button className="lightbox-close" onClick={() => setLightbox(null)} aria-label="Fechar galeria"><X /></button><button className="lightbox-arrow lightbox-prev" onClick={() => setLightbox((current) => current === null ? 0 : (current + gallery.length - 1) % gallery.length)} aria-label="Imagem anterior"><ChevronLeft /></button>
         <img src={activeGalleryItem.image} alt={activeGalleryItem.title} /><div className="lightbox-caption"><small>{activeGalleryItem.category}</small><strong>{activeGalleryItem.title}</strong></div>
-        <button className="lightbox-arrow lightbox-next" onClick={() => setLightbox((lightbox + 1) % gallery.length)} aria-label="Próxima imagem"><ChevronRight /></button>
+        <button className="lightbox-arrow lightbox-next" onClick={() => setLightbox((current) => current === null ? 0 : (current + 1) % gallery.length)} aria-label="Próxima imagem"><ChevronRight /></button>
       </div>}
-      {toast && <div className="toast">{toast}</div>}
     </main>
   );
 }
