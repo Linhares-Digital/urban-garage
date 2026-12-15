@@ -114,7 +114,7 @@ async function adminApi(request, env, url) {
   }
   if (path === "/api/admin/customers" && request.method === "GET") {
     const q = (url.searchParams.get("q") || "").trim().slice(0,80);
-    const {results} = await env.DB.prepare("SELECT phone, name, vehicle, COUNT(*) AS visits, MAX(booking_date) AS lastVisit, GROUP_CONCAT(DISTINCT service) AS services FROM bookings WHERE status != 'cancelled' AND (name LIKE ? OR phone LIKE ?) GROUP BY phone ORDER BY lastVisit DESC LIMIT 200").bind(`%${q}%`,`%${q}%`).all();
+    const {results} = await env.DB.prepare("SELECT phone, name, vehicle, COUNT(*) AS visits, MAX(booking_date) AS lastVisit, GROUP_CONCAT(DISTINCT service) AS services, GROUP_CONCAT(booking_date || ' — ' || service, ' | ') AS history FROM bookings WHERE status != 'cancelled' AND (name LIKE ? OR phone LIKE ?) GROUP BY phone ORDER BY lastVisit DESC LIMIT 200").bind(`%${q}%`,`%${q}%`).all();
     return json({customers:results},200,request,env);
   }
   if (path === "/api/admin/blocked" && request.method === "GET") {
