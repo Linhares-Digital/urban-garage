@@ -41,7 +41,7 @@ async function adminSession(request, env) {
   return row;
 }
 function sessionCookie(value, maxAge) {
-  return `ug_admin=${value}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${maxAge}`;
+  return `ug_admin=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 }
 async function requireAdmin(request, env) {
   const session = await adminSession(request, env);
