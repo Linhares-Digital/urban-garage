@@ -59,7 +59,8 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.URBAN_GARAGE_ADMIN_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$ADMIN_PASSWORD" || (echo "::error::Add the GitHub organization/repository secret URBAN_GARAGE_ADMIN_PASSWORD before deploying. Use a unique password with at least 20 characters." && exit 1)
+          test -n "$ADMIN_PASSWORD" || (echo "::error::Add the GitHub organization/repository secret URBAN_GARAGE_ADMIN_PASSWORD before deploying." && exit 1)
+          test "${#ADMIN_PASSWORD}" -ge 20 || (echo "::error::URBAN_GARAGE_ADMIN_PASSWORD must contain at least 20 characters." && exit 1)
           printf '%s' "$ADMIN_PASSWORD" | npx --yes wrangler@4 secret put ADMIN_PASSWORD
       - name: Configure production origin
         working-directory: cloudflare
