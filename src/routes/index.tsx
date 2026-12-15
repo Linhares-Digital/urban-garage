@@ -18,9 +18,9 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const WHATSAPP_NUMBER = ""; // Configure com DDI + DDD + número, somente dígitos.
+const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
 const whatsappUrl = (message: string) =>
-  `https://wa.me/${WHATSAPP_NUMBER || ""}?text=${encodeURIComponent(message)}`;
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
 const services = [
   { number: "01", title: "Lavagem detalhada", desc: "Limpeza minuciosa de cada superfície, com técnicas e produtos específicos para preservar o acabamento.", image: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1000&q=85", icon: Droplets, tag: "Cuidado essencial" },
@@ -44,6 +44,7 @@ function Index() {
   const [bookingOpen, setBookingOpen] = useState(false);
     const [lightbox, setLightbox] = useState<number | null>(null);
   const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", vehicle: "", service: "", date: "", time: "", notes: "" });
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -97,6 +98,11 @@ function Index() {
 
   const submitBooking = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!WHATSAPP_NUMBER) {
+      setSendError("O WhatsApp oficial da Urban Garage ainda não foi configurado. Entre em contato diretamente com a empresa para concluir sua solicitação.");
+      return;
+    }
+    setSendError("");
     const message = [
       "Olá, Urban Garage! Gostaria de solicitar um agendamento.",
       `Nome: ${form.name}`, `Telefone: ${form.phone}`, `Veículo: ${form.vehicle}`,
@@ -201,7 +207,7 @@ function Index() {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} URBAN GARAGE. TODOS OS DIREITOS RESERVADOS.</span><span>FEITO PARA QUEM VALORIZA CADA DETALHE.</span></div>
       </footer>
 
-      <a className="whatsapp-float" href={whatsappUrl("Olá, Urban Garage! Gostaria de conhecer os serviços e solicitar um horário.")} target="_blank" rel="noreferrer" aria-label="Falar com a Urban Garage pelo WhatsApp"><MessageCircle size={22} /><span>Fale com a gente</span></a>
+      {WHATSAPP_NUMBER && <a className="whatsapp-float" href={whatsappUrl("Olá, Urban Garage! Gostaria de conhecer os serviços e solicitar um horário.")} target="_blank" rel="noreferrer" aria-label="Falar com a Urban Garage pelo WhatsApp"><MessageCircle size={22} /><span>Fale com a gente</span></a>}
 
       {bookingOpen && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setBookingOpen(false); }}>
         <div className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title">
@@ -215,6 +221,7 @@ function Index() {
               <div className="form-row"><label>Data desejada<input required type="date" min={formattedDate} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label><label>Horário preferido<select required value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })}><option value="">Escolha um horário</option>{["09:00","10:00","11:00","13:00","14:00","15:00","16:00"].map((t) => <option key={t}>{t}</option>)}</select></label></div>
               <label>Observações <span className="optional">(opcional)</span><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Conte algo importante sobre o veículo..." /></label>
               <p className="booking-disclaimer"><Clock3 size={14} /> A data e o horário são preferências, não uma reserva confirmada. Nossa equipe verificará a disponibilidade.</p>
+              {sendError && <p className="booking-disclaimer" role="alert">{sendError}</p>}
               <button className="button button-primary form-submit" type="submit">Enviar solicitação pelo WhatsApp <ArrowUpRight size={17} /></button>
             </form>
           </> : <div className="booking-success"><div className="success-icon"><Check size={30} /></div><div className="eyebrow">SOLICITAÇÃO PREPARADA</div><h2>QUASE <em>LÁ.</em></h2><p>Seu pedido foi aberto no WhatsApp para envio. A Urban Garage ainda precisa confirmar a disponibilidade da data e do horário com você.</p><button className="button button-ghost" onClick={() => { setBookingOpen(false); setSent(false); }}>Fechar <Check size={17} /></button></div>}
