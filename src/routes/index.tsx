@@ -146,7 +146,6 @@ function Index() {
 
   return (
     <main className="ug-site">
-      <div className="topline"><span>ESTÉTICA AUTOMOTIVA DE ALTO PADRÃO</span><span className="topline-right"><span className="status-dot" /> ATENDIMENTO SOB AGENDAMENTO</span></div>
       <header className="site-header">
         <a href="#inicio" className="brand" onClick={closeMenu} aria-label="Urban Garage início">
           <span className="brand-mark"><span>U</span><i>G</i></span>
