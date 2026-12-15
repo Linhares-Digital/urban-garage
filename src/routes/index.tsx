@@ -243,7 +243,7 @@ function Index() {
               <label>Observações <span className="optional">(opcional)</span><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Conte algo importante sobre o veículo..." /></label>
               <p className="booking-disclaimer"><Clock3 size={14} /> A data e o horário são preferências, não uma reserva confirmada. Nossa equipe verificará a disponibilidade.</p>
               {sendError && <p className="booking-disclaimer" role="alert">{sendError}</p>}
-              <button className="button button-primary form-submit" type="submit">Enviar solicitação pelo WhatsApp <ArrowUpRight size={17} /></button>
+              <button className="button button-primary form-submit" type="submit">Enviar solicitação <ArrowUpRight size={17} /></button>
             </form>
           </> : <div className="booking-success"><div className="success-icon"><Check size={30} /></div><div className="eyebrow">SOLICITAÇÃO RECEBIDA</div><h2>QUASE <em>LÁ.</em></h2><p>{successMessage}</p><button className="button button-ghost" onClick={() => { setBookingOpen(false); setSent(false); }}>Fechar <Check size={17} /></button></div>}
         </div>
