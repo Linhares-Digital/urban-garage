@@ -129,7 +129,7 @@ function Index() {
       `Serviço: ${form.service}`, `Data desejada: ${form.date}`, `Horário preferido: ${form.time}`,
       form.notes ? `Observações: ${form.notes}` : "",
       "Entendo que o horário depende de confirmação da equipe."
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
     window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
     setSuccessMessage("Seu pedido foi aberto no WhatsApp para envio. A Urban Garage ainda precisa confirmar a disponibilidade da data e do horário com você.");
     setSent(true);
