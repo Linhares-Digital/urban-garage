@@ -1,25 +1,29 @@
-# Urban Garage Cloudflare API
+# Urban Garage — Cloudflare API
 
-Cloudflare Worker API and D1 schema for booking requests. This service is deployed independently from the TanStack/Lovable frontend and does not modify Lovable-managed Supabase or Drizzle files.
+Cloudflare Worker + D1 backend for public appointment requests and the protected administration panel.
 
-## Routes
+## Public API
+- `GET /api/health` — service health.
+- `GET /api/availability?date=YYYY-MM-DD` — available, booked and blocked slots.
+- `POST /api/bookings` — creates a pending booking request.
 
-- `GET /api/health` — health check.
-- `GET /api/availability?date=YYYY-MM-DD` — returns booked and available appointment slots.
-- `POST /api/bookings` — stores a booking request with status `pending`.
+## Protected admin API
+- `POST /api/admin/login` and `POST /api/admin/logout` — password login and session end.
+- `GET /api/admin/session` — session status.
+- `GET /api/admin/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD` — agenda.
+- `PATCH /api/admin/bookings/:id` — confirm, complete, cancel, edit notes or reschedule.
+- `GET /api/admin/customers?q=...` — customer list, visit count and service history.
+- `GET/POST /api/admin/blocked` and `DELETE /api/admin/blocked/:id` — block and release slots.
 
-The supported slots mirror the current website form: 09:00, 10:00, 11:00, 13:00, 14:00, 15:00 and 16:00. An active-slot unique index prevents two pending/confirmed requests from occupying the same date and time.
+Admin sessions use random tokens stored only as SHA-256 hashes in D1, HttpOnly/Secure cookies, and a 12-hour expiry. The admin e-mail and password are Cloudflare Worker secrets and are never sent to the browser.
 
-## GitHub Actions secrets
+## Deployment
+GitHub Actions provisions or finds `urban-garage-db`, applies migrations, configures Worker secrets, deploys the Worker, and verifies `/api/health`.
 
-The deployment workflow expects these repository or organization secrets to be available to this repository:
+Required GitHub organization/repository secrets:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `URBAN_GARAGE_ADMIN_EMAIL` — e-mail used for administrator login.
+- `URBAN_GARAGE_ADMIN_PASSWORD` — unique password of at least 20 characters.
 
-- `CLOUDFLARE_API_TOKEN` — token with permissions to manage Workers and D1 databases.
-- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID.
-- `CLOUDFLARE_WORKERS_SUBDOMAIN` — optional; enables the workflow's post-deploy health check.
-
-The workflow finds or creates the D1 database, applies migrations and deploys the Worker. It does not print secret values.
-
-## Important
-
-This first backend release receives and stores booking requests and exposes availability. It does not yet provide an authenticated admin dashboard or confirm bookings automatically. Requests remain pending until an authorized management interface is implemented.
+The production frontend origin is configured as `https://urban-garage-yl-sites.vercel.app`. Update the workflow if the production domain changes.

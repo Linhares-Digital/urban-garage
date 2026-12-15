@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/backend/:path*",
+      "destination": "https://urban-garage-api.yurilinharespz.workers.dev/api/:path*"
+    }
+  ]
+}
