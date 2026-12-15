@@ -61,7 +61,6 @@ jobs:
           set -euo pipefail
           if [ -z "$ADMIN_PASSWORD" ]; then
             ADMIN_PASSWORD="$(openssl rand -hex 20)"
-            echo "::add-mask::$ADMIN_PASSWORD"
             {
               echo "## Senha inicial do painel Urban Garage"
               echo ""
