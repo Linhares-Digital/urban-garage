@@ -15,7 +15,7 @@ Cloudflare Worker + D1 backend for public appointment requests and the protected
 - `GET /api/admin/customers?q=...` — customer list, visit count and service history.
 - `GET/POST /api/admin/blocked` and `DELETE /api/admin/blocked/:id` — block and release slots.
 
-Admin sessions use random tokens stored only as SHA-256 hashes in D1, HttpOnly/Secure cookies, and a 12-hour expiry. The admin password is a Cloudflare Worker secret and is never sent to the browser.
+Admin sessions use random tokens stored only as SHA-256 hashes in D1, HttpOnly/Secure cookies, and a 12-hour expiry. The admin e-mail and password are Cloudflare Worker secrets and are never sent to the browser.
 
 ## Deployment
 GitHub Actions provisions or finds `urban-garage-db`, applies migrations, configures Worker secrets, deploys the Worker, and verifies `/api/health`.
@@ -23,6 +23,7 @@ GitHub Actions provisions or finds `urban-garage-db`, applies migrations, config
 Required GitHub organization/repository secrets:
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
-- Optional but recommended: `URBAN_GARAGE_ADMIN_PASSWORD` — if absent, the workflow generates an initial password and places it in that run's restricted Actions summary. Save it as this secret to keep it stable across future deploys.
+- `URBAN_GARAGE_ADMIN_EMAIL` — e-mail used for administrator login.
+- `URBAN_GARAGE_ADMIN_PASSWORD` — unique password of at least 20 characters.
 
 The production frontend origin is configured as `https://urban-garage-yl-sites.vercel.app`. Update the workflow if the production domain changes.
