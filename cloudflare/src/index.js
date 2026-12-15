@@ -81,14 +81,16 @@ async function createBooking(request, env) {
 async function adminApi(request, env, url) {
   const path = url.pathname;
   if (path === "/api/admin/login" && request.method === "POST") {
-    if (!env.ADMIN_PASSWORD) return json({ error: "A senha administrativa ainda não foi configurada." }, 503, request, env);
+    if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD) return json({ error: "O acesso administrativo ainda não foi configurado." }, 503, request, env);
     let body; try { body = await request.json(); } catch { return json({ error: "Dados inválidos." }, 400, request, env); }
+    const suppliedEmail = String(body.email || "").trim().toLowerCase();
+    const expectedEmail = String(env.ADMIN_EMAIL).trim().toLowerCase();
     const supplied = String(body.password || "");
     const expected = String(env.ADMIN_PASSWORD);
     const [a,b] = [new TextEncoder().encode(supplied), new TextEncoder().encode(expected)];
     let diff = a.length ^ b.length;
     for (let i=0;i<Math.max(a.length,b.length);i++) diff |= (a[i] || 0) ^ (b[i] || 0);
-    if (diff !== 0) return json({ error: "Senha incorreta." }, 401, request, env);
+    if (diff !== 0 || suppliedEmail !== expectedEmail) return json({ error: "E-mail ou senha incorretos." }, 401, request, env);
     const token = [...crypto.getRandomValues(new Uint8Array(32))].map(v => v.toString(16).padStart(2,"0")).join("");
     const expires = Math.floor(Date.now()/1000) + SESSION_TTL;
     await env.DB.prepare("INSERT INTO admin_sessions (token_hash,expires_at,created_at) VALUES (?,?,datetime('now'))").bind(await hash(token),expires).run();
