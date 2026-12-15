@@ -19,6 +19,7 @@ export const Route = createFileRoute("/")({
 });
 
 const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+const BOOKING_API_URL = (import.meta.env.VITE_BOOKING_API_URL ?? "").replace(/\/$/, "");
 const whatsappUrl = (message: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
@@ -45,6 +46,7 @@ function Index() {
     const [lightbox, setLightbox] = useState<number | null>(null);
   const [sent, setSent] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", vehicle: "", service: "", date: "", time: "", notes: "" });
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -96,13 +98,31 @@ function Index() {
     event.currentTarget.style.setProperty("--py", `${y * 100}%`);
   };
 
-  const submitBooking = (event: FormEvent<HTMLFormElement>) => {
+  const submitBooking = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSendError("");
+    setSuccessMessage("");
+    if (BOOKING_API_URL) {
+      try {
+        const response = await fetch(`${BOOKING_API_URL}/api/bookings`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Não foi possível registrar sua solicitação.");
+        setSuccessMessage("Sua solicitação foi registrada com sucesso. Nossa equipe ainda precisa confirmar a disponibilidade da data e do horário.");
+        setSent(true);
+        return;
+      } catch (error) {
+        setSendError(error instanceof Error ? error.message : "Não foi possível enviar sua solicitação. Tente novamente.");
+        return;
+      }
+    }
     if (!WHATSAPP_NUMBER) {
-      setSendError("O WhatsApp oficial da Urban Garage ainda não foi configurado. Entre em contato diretamente com a empresa para concluir sua solicitação.");
+      setSendError("O sistema de agendamento ainda não foi conectado. Entre em contato diretamente com a Urban Garage.");
       return;
     }
-    setSendError("");
     const message = [
       "Olá, Urban Garage! Gostaria de solicitar um agendamento.",
       `Nome: ${form.name}`, `Telefone: ${form.phone}`, `Veículo: ${form.vehicle}`,
@@ -111,6 +131,7 @@ function Index() {
       "Entendo que o horário depende de confirmação da equipe."
     ].filter(Boolean).join("\n");
     window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
+    setSuccessMessage("Seu pedido foi aberto no WhatsApp para envio. A Urban Garage ainda precisa confirmar a disponibilidade da data e do horário com você.");
     setSent(true);
   };
 
@@ -222,9 +243,9 @@ function Index() {
               <label>Observações <span className="optional">(opcional)</span><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Conte algo importante sobre o veículo..." /></label>
               <p className="booking-disclaimer"><Clock3 size={14} /> A data e o horário são preferências, não uma reserva confirmada. Nossa equipe verificará a disponibilidade.</p>
               {sendError && <p className="booking-disclaimer" role="alert">{sendError}</p>}
-              <button className="button button-primary form-submit" type="submit">Enviar solicitação pelo WhatsApp <ArrowUpRight size={17} /></button>
+              <button className="button button-primary form-submit" type="submit">Enviar solicitação <ArrowUpRight size={17} /></button>
             </form>
-          </> : <div className="booking-success"><div className="success-icon"><Check size={30} /></div><div className="eyebrow">SOLICITAÇÃO PREPARADA</div><h2>QUASE <em>LÁ.</em></h2><p>Seu pedido foi aberto no WhatsApp para envio. A Urban Garage ainda precisa confirmar a disponibilidade da data e do horário com você.</p><button className="button button-ghost" onClick={() => { setBookingOpen(false); setSent(false); }}>Fechar <Check size={17} /></button></div>}
+          </> : <div className="booking-success"><div className="success-icon"><Check size={30} /></div><div className="eyebrow">SOLICITAÇÃO RECEBIDA</div><h2>QUASE <em>LÁ.</em></h2><p>{successMessage}</p><button className="button button-ghost" onClick={() => { setBookingOpen(false); setSent(false); }}>Fechar <Check size={17} /></button></div>}
         </div>
       </div>}
 
