@@ -3,6 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-12-15"
 workers_dev = true
 
+# Deployment verification trigger: organization-level GitHub Actions secrets are consumed by the workflow.
 [[d1_databases]]
 binding = "DB"
 database_name = "urban-garage-db"
