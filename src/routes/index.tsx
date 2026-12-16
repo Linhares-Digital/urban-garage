@@ -34,7 +34,7 @@ const services = [
 
 const gallery = [
   { title: "Presença marcante", category: "Exterior", image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=90" },
-  { title: "Reflexo impecável", category: "Polimento", image: "https://images.unsplash.com/photo-1613214150384-2f7d7a3d8f2a?auto=format&fit=crop&w=1400&q=90" },
+  { title: "Reflexo impecável", category: "Polimento", image: "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=90" },
   { title: "Precisão em cada detalhe", category: "Acabamento", image: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=90" },
   { title: "Design e personalidade", category: "Automotivo", image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1400&q=90" },
   { title: "Cuidado de alto nível", category: "Detalhamento", image: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1400&q=90" },
@@ -252,7 +252,7 @@ function Index() {
       </section>
 
       <section id="sobre" className="section about-section">
-        <div className="about-visual reveal"><img src="https://images.unsplash.com/photo-1600705722908-bab5f7b7f5e4?auto=format&fit=crop&w=1200&q=85" alt="Detalhamento automotivo em estúdio" loading="lazy" /><div className="about-vertical">URBAN GARAGE — DETAILING STUDIO</div><div className="about-corner"><span>UG</span><small>EST. IN<br />PRECISION</small></div></div>
+        <div className="about-visual reveal"><img src="https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=85" alt="Detalhamento automotivo em estúdio" loading="lazy" /><div className="about-vertical">URBAN GARAGE — DETAILING STUDIO</div><div className="about-corner"><span>UG</span><small>EST. IN<br />PRECISION</small></div></div>
         <div className="about-copy reveal"><div className="eyebrow"><span className="eyebrow-line" /> QUEM SOMOS</div><h2>MUITO MAIS QUE ESTÉTICA. <em>UMA EXPERIÊNCIA AUTOMOTIVA.</em></h2><p>A Urban Garage nasce da paixão por automóveis e da busca constante por um padrão superior de cuidado. Cada etapa é pensada para valorizar o veículo, respeitar seus materiais e entregar um acabamento que você sente no primeiro olhar.</p><div className="about-values"><div><Shield size={20} /><span><b>Cuidado responsável</b><small>Processos atentos a cada superfície.</small></span></div><div><Gauge size={20} /><span><b>Precisão técnica</b><small>Execução cuidadosa em cada etapa.</small></span></div><div><Star size={20} /><span><b>Olhar para detalhes</b><small>Acabamento como prioridade.</small></span></div></div><button className="text-link" onClick={() => openBooking()}>Agende uma avaliação <ArrowUpRight size={16} /></button></div>
       </section>
 
