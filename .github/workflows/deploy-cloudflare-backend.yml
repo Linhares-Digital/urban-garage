@@ -77,7 +77,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: printf '%s' "https://urban-garage-git-main-yl-sites.vercel.app" | npx --yes wrangler@4 secret put ALLOWED_ORIGIN
+        run: printf '%s' "https://urban-garage-site.yurilinharespz.workers.dev" | npx --yes wrangler@4 secret put ALLOWED_ORIGIN
       - name: Deploy Worker
         working-directory: cloudflare
         env:
