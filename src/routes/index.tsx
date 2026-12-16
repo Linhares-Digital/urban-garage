@@ -48,7 +48,7 @@ function Index() {
   const [sendError, setSendError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [form, setForm] = useState({ name: "", phone: "", vehicle: "", service: "", date: "", time: "", notes: "" });
-  const [availableTimes, setAvailableTimes] = useState(["09:00","10:00","11:00","13:00","14:00","15:00","16:00"]);
+  const [availableTimes, setAvailableTimes] = useState<string[]>([]);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -75,6 +75,42 @@ function Index() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox]);
+
+  useEffect(() => {
+    if (!bookingOpen || !form.date) {
+      setAvailableTimes([]);
+      setAvailabilityLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setAvailabilityLoading(true);
+    setSendError("");
+
+    fetch(`${BOOKING_API_URL}/api/availability?date=${encodeURIComponent(form.date)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Não foi possível consultar os horários disponíveis.");
+        return response.json();
+      })
+      .then((data: { availableTimes?: string[] }) => {
+        const times = Array.isArray(data.availableTimes) ? data.availableTimes : [];
+        setAvailableTimes(times);
+        setForm((current) => times.includes(current.time) ? current : { ...current, time: "" });
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setAvailableTimes([]);
+        setForm((current) => ({ ...current, time: "" }));
+        setSendError("Não foi possível consultar os horários. Tente novamente em instantes.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setAvailabilityLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [bookingOpen, form.date]);
 
   const openBooking = (service = "") => {
     setForm((current) => ({ ...current, service: service || current.service }));
@@ -240,7 +276,7 @@ function Index() {
               <label>Nome completo<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Como podemos chamar você?" /></label>
               <div className="form-row"><label>Telefone<input required type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="(00) 00000-0000" /></label><label>Seu veículo<input required value={form.vehicle} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} placeholder="Modelo e ano" /></label></div>
               <label>Serviço desejado<select required value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}><option value="">Selecione um serviço</option>{services.map((s) => <option key={s.number} value={s.title}>{s.title}</option>)}<option value="Avaliação / Não sei ainda">Quero uma avaliação</option></select></label>
-              <div className="form-row"><label>Data desejada<input required type="date" min={formattedDate} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label><label>Horário preferido<select required value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })}><option value="">{availabilityLoading ? "Consultando horários…" : availableTimes.length ? "Escolha um horário" : "Sem horários disponíveis"}</option>{availableTimes.map((t) => <option key={t}>{t}</option>)}</select></label></div>
+              <div className="form-row"><label>Data desejada<input required type="date" min={formattedDate} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label><label>Horário preferido<select required value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })}><option value="">{!form.date ? "Selecione uma data primeiro" : availabilityLoading ? "Consultando horários…" : availableTimes.length ? "Escolha um horário" : "Sem horários disponíveis"}</option>{availableTimes.map((t) => <option key={t}>{t}</option>)}</select></label></div>
               <label>Observações <span className="optional">(opcional)</span><textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Conte algo importante sobre o veículo..." /></label>
               <p className="booking-disclaimer"><Clock3 size={14} /> A data e o horário são preferências, não uma reserva confirmada. Nossa equipe verificará a disponibilidade.</p>
               {sendError && <p className="booking-disclaimer" role="alert">{sendError}</p>}
