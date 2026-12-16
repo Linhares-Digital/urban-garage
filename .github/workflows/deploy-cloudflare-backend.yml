@@ -94,3 +94,10 @@ jobs:
           done
           echo "::error::Health check failed"
           exit 1
+      - name: Verify live availability API and D1
+        run: |
+          set -euo pipefail
+          DATE="$(date -u +%F)"
+          BODY="$(curl --fail --silent --show-error "https://urban-garage-api.yurilinharespz.workers.dev/api/availability?date=$DATE")"
+          echo "Availability response: $BODY"
+          echo "$BODY" | grep -q '"availableTimes"' || (echo "::error::Availability API did not return available times from D1." && exit 1)
